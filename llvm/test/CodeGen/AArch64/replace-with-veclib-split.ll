@@ -2,15 +2,18 @@
 ; RUN: opt -S -passes=replace-with-veclib -vector-library=Accelerate < %s | FileCheck %s
 
 ; Vector math intrinsics wider than a NEON register.
-; TODO: Split them into narrower calls that have a mapping.
 
 target triple = "arm64-apple-darwin"
 
 define <8 x float> @exp_v8f32(<8 x float> %x) {
 ; CHECK-LABEL: define <8 x float> @exp_v8f32(
 ; CHECK-SAME: <8 x float> [[X:%.*]]) {
-; CHECK-NEXT:    [[R:%.*]] = call fast <8 x float> @llvm.exp.v8f32(<8 x float> [[X]])
-; CHECK-NEXT:    ret <8 x float> [[R]]
+; CHECK-NEXT:    [[TMP1:%.*]] = shufflevector <8 x float> [[X]], <8 x float> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; CHECK-NEXT:    [[TMP2:%.*]] = call fast <4 x float> @vexpf(<4 x float> [[TMP1]])
+; CHECK-NEXT:    [[TMP3:%.*]] = shufflevector <8 x float> [[X]], <8 x float> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[TMP4:%.*]] = call fast <4 x float> @vexpf(<4 x float> [[TMP3]])
+; CHECK-NEXT:    [[TMP5:%.*]] = shufflevector <4 x float> [[TMP2]], <4 x float> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    ret <8 x float> [[TMP5]]
 ;
   %r = call fast <8 x float> @llvm.exp.v8f32(<8 x float> %x)
   ret <8 x float> %r

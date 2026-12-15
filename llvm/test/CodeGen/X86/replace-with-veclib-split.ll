@@ -4,15 +4,48 @@
 ; RUN: opt -S -passes=replace-with-veclib -vector-library=AMDLIBM -mattr=+avx2 < %s | FileCheck %s --check-prefixes=CHECK,AMDLIBM-AVX2
 
 ; Vector math intrinsics with no vector library mapping at their width.
-; TODO: Split them into narrower calls that have a mapping.
 
 target triple = "x86_64-unknown-linux-gnu"
 
 define <16 x double> @exp_v16f64(<16 x double> %x) {
-; CHECK-LABEL: define <16 x double> @exp_v16f64(
-; CHECK-SAME: <16 x double> [[X:%.*]]) #[[ATTR0:[0-9]+]] {
-; CHECK-NEXT:    [[R:%.*]] = call fast <16 x double> @llvm.exp.v16f64(<16 x double> [[X]])
-; CHECK-NEXT:    ret <16 x double> [[R]]
+; SVML-AVX2-LABEL: define <16 x double> @exp_v16f64(
+; SVML-AVX2-SAME: <16 x double> [[X:%.*]]) #[[ATTR0:[0-9]+]] {
+; SVML-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; SVML-AVX2-NEXT:    [[TMP2:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP1]])
+; SVML-AVX2-NEXT:    [[TMP3:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP4:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP3]])
+; SVML-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX2-NEXT:    [[TMP6:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP5]])
+; SVML-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX2-NEXT:    [[TMP8:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP7]])
+; SVML-AVX2-NEXT:    [[TMP9:%.*]] = shufflevector <4 x double> [[TMP2]], <4 x double> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP10:%.*]] = shufflevector <4 x double> [[TMP6]], <4 x double> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP11:%.*]] = shufflevector <8 x double> [[TMP9]], <8 x double> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX2-NEXT:    ret <16 x double> [[TMP11]]
+;
+; SVML-AVX512-LABEL: define <16 x double> @exp_v16f64(
+; SVML-AVX512-SAME: <16 x double> [[X:%.*]]) #[[ATTR0:[0-9]+]] {
+; SVML-AVX512-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX512-NEXT:    [[TMP2:%.*]] = call fast <8 x double> @__svml_exp8(<8 x double> [[TMP1]])
+; SVML-AVX512-NEXT:    [[TMP3:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX512-NEXT:    [[TMP4:%.*]] = call fast <8 x double> @__svml_exp8(<8 x double> [[TMP3]])
+; SVML-AVX512-NEXT:    [[TMP5:%.*]] = shufflevector <8 x double> [[TMP2]], <8 x double> [[TMP4]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX512-NEXT:    ret <16 x double> [[TMP5]]
+;
+; AMDLIBM-AVX2-LABEL: define <16 x double> @exp_v16f64(
+; AMDLIBM-AVX2-SAME: <16 x double> [[X:%.*]]) #[[ATTR0:[0-9]+]] {
+; AMDLIBM-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; AMDLIBM-AVX2-NEXT:    [[TMP2:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP1]])
+; AMDLIBM-AVX2-NEXT:    [[TMP3:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP4:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP3]])
+; AMDLIBM-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; AMDLIBM-AVX2-NEXT:    [[TMP6:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP5]])
+; AMDLIBM-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; AMDLIBM-AVX2-NEXT:    [[TMP8:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP7]])
+; AMDLIBM-AVX2-NEXT:    [[TMP9:%.*]] = shufflevector <4 x double> [[TMP2]], <4 x double> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP10:%.*]] = shufflevector <4 x double> [[TMP6]], <4 x double> [[TMP8]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP11:%.*]] = shufflevector <8 x double> [[TMP9]], <8 x double> [[TMP10]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; AMDLIBM-AVX2-NEXT:    ret <16 x double> [[TMP11]]
 ;
   %r = call fast <16 x double> @llvm.exp.v16f64(<16 x double> %x)
   ret <16 x double> %r
@@ -20,10 +53,54 @@ define <16 x double> @exp_v16f64(<16 x double> %x) {
 
 ; Two operands, fast-math flags and !fpmath.
 define <16 x double> @pow_v16f64(<16 x double> %x, <16 x double> %y) {
-; CHECK-LABEL: define <16 x double> @pow_v16f64(
-; CHECK-SAME: <16 x double> [[X:%.*]], <16 x double> [[Y:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[R:%.*]] = call nnan ninf afn <16 x double> @llvm.pow.v16f64(<16 x double> [[X]], <16 x double> [[Y]]), !fpmath [[META0:![0-9]+]]
-; CHECK-NEXT:    ret <16 x double> [[R]]
+; SVML-AVX2-LABEL: define <16 x double> @pow_v16f64(
+; SVML-AVX2-SAME: <16 x double> [[X:%.*]], <16 x double> [[Y:%.*]]) #[[ATTR0]] {
+; SVML-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; SVML-AVX2-NEXT:    [[TMP2:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; SVML-AVX2-NEXT:    [[TMP3:%.*]] = call nnan ninf afn <4 x double> @__svml_pow4(<4 x double> [[TMP1]], <4 x double> [[TMP2]]), !fpmath [[META0:![0-9]+]]
+; SVML-AVX2-NEXT:    [[TMP4:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP6:%.*]] = call nnan ninf afn <4 x double> @__svml_pow4(<4 x double> [[TMP4]], <4 x double> [[TMP5]]), !fpmath [[META0]]
+; SVML-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX2-NEXT:    [[TMP8:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX2-NEXT:    [[TMP9:%.*]] = call nnan ninf afn <4 x double> @__svml_pow4(<4 x double> [[TMP7]], <4 x double> [[TMP8]]), !fpmath [[META0]]
+; SVML-AVX2-NEXT:    [[TMP10:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX2-NEXT:    [[TMP11:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX2-NEXT:    [[TMP12:%.*]] = call nnan ninf afn <4 x double> @__svml_pow4(<4 x double> [[TMP10]], <4 x double> [[TMP11]]), !fpmath [[META0]]
+; SVML-AVX2-NEXT:    [[TMP13:%.*]] = shufflevector <4 x double> [[TMP3]], <4 x double> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP14:%.*]] = shufflevector <4 x double> [[TMP9]], <4 x double> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP15:%.*]] = shufflevector <8 x double> [[TMP13]], <8 x double> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX2-NEXT:    ret <16 x double> [[TMP15]]
+;
+; SVML-AVX512-LABEL: define <16 x double> @pow_v16f64(
+; SVML-AVX512-SAME: <16 x double> [[X:%.*]], <16 x double> [[Y:%.*]]) #[[ATTR0]] {
+; SVML-AVX512-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX512-NEXT:    [[TMP2:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX512-NEXT:    [[TMP3:%.*]] = call nnan ninf afn <8 x double> @__svml_pow8(<8 x double> [[TMP1]], <8 x double> [[TMP2]]), !fpmath [[META0:![0-9]+]]
+; SVML-AVX512-NEXT:    [[TMP4:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX512-NEXT:    [[TMP5:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX512-NEXT:    [[TMP6:%.*]] = call nnan ninf afn <8 x double> @__svml_pow8(<8 x double> [[TMP4]], <8 x double> [[TMP5]]), !fpmath [[META0]]
+; SVML-AVX512-NEXT:    [[TMP7:%.*]] = shufflevector <8 x double> [[TMP3]], <8 x double> [[TMP6]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; SVML-AVX512-NEXT:    ret <16 x double> [[TMP7]]
+;
+; AMDLIBM-AVX2-LABEL: define <16 x double> @pow_v16f64(
+; AMDLIBM-AVX2-SAME: <16 x double> [[X:%.*]], <16 x double> [[Y:%.*]]) #[[ATTR0]] {
+; AMDLIBM-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; AMDLIBM-AVX2-NEXT:    [[TMP2:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; AMDLIBM-AVX2-NEXT:    [[TMP3:%.*]] = call nnan ninf afn <4 x double> @amd_vrd4_pow(<4 x double> [[TMP1]], <4 x double> [[TMP2]]), !fpmath [[META0:![0-9]+]]
+; AMDLIBM-AVX2-NEXT:    [[TMP4:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP6:%.*]] = call nnan ninf afn <4 x double> @amd_vrd4_pow(<4 x double> [[TMP4]], <4 x double> [[TMP5]]), !fpmath [[META0]]
+; AMDLIBM-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; AMDLIBM-AVX2-NEXT:    [[TMP8:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; AMDLIBM-AVX2-NEXT:    [[TMP9:%.*]] = call nnan ninf afn <4 x double> @amd_vrd4_pow(<4 x double> [[TMP7]], <4 x double> [[TMP8]]), !fpmath [[META0]]
+; AMDLIBM-AVX2-NEXT:    [[TMP10:%.*]] = shufflevector <16 x double> [[X]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; AMDLIBM-AVX2-NEXT:    [[TMP11:%.*]] = shufflevector <16 x double> [[Y]], <16 x double> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+; AMDLIBM-AVX2-NEXT:    [[TMP12:%.*]] = call nnan ninf afn <4 x double> @amd_vrd4_pow(<4 x double> [[TMP10]], <4 x double> [[TMP11]]), !fpmath [[META0]]
+; AMDLIBM-AVX2-NEXT:    [[TMP13:%.*]] = shufflevector <4 x double> [[TMP3]], <4 x double> [[TMP6]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP14:%.*]] = shufflevector <4 x double> [[TMP9]], <4 x double> [[TMP12]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP15:%.*]] = shufflevector <8 x double> [[TMP13]], <8 x double> [[TMP14]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; AMDLIBM-AVX2-NEXT:    ret <16 x double> [[TMP15]]
 ;
   %r = call nnan ninf afn <16 x double> @llvm.pow.v16f64(<16 x double> %x, <16 x double> %y), !fpmath !0
   ret <16 x double> %r
@@ -31,10 +108,44 @@ define <16 x double> @pow_v16f64(<16 x double> %x, <16 x double> %y) {
 
 ; Only a mapped width that divides 12 can be used.
 define <12 x double> @exp_v12f64(<12 x double> %x) {
-; CHECK-LABEL: define <12 x double> @exp_v12f64(
-; CHECK-SAME: <12 x double> [[X:%.*]]) #[[ATTR0]] {
-; CHECK-NEXT:    [[R:%.*]] = call fast <12 x double> @llvm.exp.v12f64(<12 x double> [[X]])
-; CHECK-NEXT:    ret <12 x double> [[R]]
+; SVML-AVX2-LABEL: define <12 x double> @exp_v12f64(
+; SVML-AVX2-SAME: <12 x double> [[X:%.*]]) #[[ATTR0]] {
+; SVML-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; SVML-AVX2-NEXT:    [[TMP2:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP1]])
+; SVML-AVX2-NEXT:    [[TMP3:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP4:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP3]])
+; SVML-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX2-NEXT:    [[TMP6:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP5]])
+; SVML-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <4 x double> [[TMP2]], <4 x double> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX2-NEXT:    [[TMP8:%.*]] = shufflevector <4 x double> [[TMP6]], <4 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; SVML-AVX2-NEXT:    [[TMP9:%.*]] = shufflevector <8 x double> [[TMP7]], <8 x double> [[TMP8]], <12 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX2-NEXT:    ret <12 x double> [[TMP9]]
+;
+; SVML-AVX512-LABEL: define <12 x double> @exp_v12f64(
+; SVML-AVX512-SAME: <12 x double> [[X:%.*]]) #[[ATTR0]] {
+; SVML-AVX512-NEXT:    [[TMP1:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; SVML-AVX512-NEXT:    [[TMP2:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP1]])
+; SVML-AVX512-NEXT:    [[TMP3:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX512-NEXT:    [[TMP4:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP3]])
+; SVML-AVX512-NEXT:    [[TMP5:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX512-NEXT:    [[TMP6:%.*]] = call fast <4 x double> @__svml_exp4(<4 x double> [[TMP5]])
+; SVML-AVX512-NEXT:    [[TMP7:%.*]] = shufflevector <4 x double> [[TMP2]], <4 x double> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; SVML-AVX512-NEXT:    [[TMP8:%.*]] = shufflevector <4 x double> [[TMP6]], <4 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; SVML-AVX512-NEXT:    [[TMP9:%.*]] = shufflevector <8 x double> [[TMP7]], <8 x double> [[TMP8]], <12 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11>
+; SVML-AVX512-NEXT:    ret <12 x double> [[TMP9]]
+;
+; AMDLIBM-AVX2-LABEL: define <12 x double> @exp_v12f64(
+; AMDLIBM-AVX2-SAME: <12 x double> [[X:%.*]]) #[[ATTR0]] {
+; AMDLIBM-AVX2-NEXT:    [[TMP1:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; AMDLIBM-AVX2-NEXT:    [[TMP2:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP1]])
+; AMDLIBM-AVX2-NEXT:    [[TMP3:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP4:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP3]])
+; AMDLIBM-AVX2-NEXT:    [[TMP5:%.*]] = shufflevector <12 x double> [[X]], <12 x double> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+; AMDLIBM-AVX2-NEXT:    [[TMP6:%.*]] = call fast <4 x double> @amd_vrd4_exp(<4 x double> [[TMP5]])
+; AMDLIBM-AVX2-NEXT:    [[TMP7:%.*]] = shufflevector <4 x double> [[TMP2]], <4 x double> [[TMP4]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; AMDLIBM-AVX2-NEXT:    [[TMP8:%.*]] = shufflevector <4 x double> [[TMP6]], <4 x double> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison>
+; AMDLIBM-AVX2-NEXT:    [[TMP9:%.*]] = shufflevector <8 x double> [[TMP7]], <8 x double> [[TMP8]], <12 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11>
+; AMDLIBM-AVX2-NEXT:    ret <12 x double> [[TMP9]]
 ;
   %r = call fast <12 x double> @llvm.exp.v12f64(<12 x double> %x)
   ret <12 x double> %r
@@ -43,7 +154,7 @@ define <12 x double> @exp_v12f64(<12 x double> %x) {
 ; No mapped width divides 7.
 define <7 x double> @exp_v7f64(<7 x double> %x) {
 ; CHECK-LABEL: define <7 x double> @exp_v7f64(
-; CHECK-SAME: <7 x double> [[X:%.*]]) #[[ATTR0]] {
+; CHECK-SAME: <7 x double> [[X:%.*]]) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:    [[R:%.*]] = call fast <7 x double> @llvm.exp.v7f64(<7 x double> [[X]])
 ; CHECK-NEXT:    ret <7 x double> [[R]]
 ;
@@ -70,7 +181,3 @@ define <16 x double> @round_v16f64(<16 x double> %x) {
 ;.
 ; AMDLIBM-AVX2: [[META0]] = !{float 2.500000e+00}
 ;.
-;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; AMDLIBM-AVX2: {{.*}}
-; SVML-AVX2: {{.*}}
-; SVML-AVX512: {{.*}}

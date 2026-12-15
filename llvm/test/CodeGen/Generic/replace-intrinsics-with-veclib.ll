@@ -5,6 +5,9 @@
 ; RUN: opt -vector-library=MASSV -replace-with-veclib -S < %s | FileCheck %s  --check-prefixes=COMMON,MASSV
 ; RUN: opt -vector-library=Accelerate -replace-with-veclib -S < %s | FileCheck %s  --check-prefixes=COMMON,ACCELERATE
 
+; Splitting calls with no mapping at their width depends on the target.
+; REQUIRES: x86-registered-target
+
 target datalayout = "e-m:e-i64:64-f80:128-n8:16:32:64-S128"
 target triple = "x86_64-unknown-linux-gnu"
 
@@ -26,8 +29,12 @@ define <4 x double> @exp_v4(<4 x double> %in) {
 ;
 ; MASSV-LABEL: define {{[^@]+}}@exp_v4
 ; MASSV-SAME: (<4 x double> [[IN:%.*]]) {
-; MASSV-NEXT:    [[CALL:%.*]] = call <4 x double> @llvm.exp.v4f64(<4 x double> [[IN]])
-; MASSV-NEXT:    ret <4 x double> [[CALL]]
+; MASSV-NEXT:    [[TMP1:%.*]] = shufflevector <4 x double> [[IN]], <4 x double> poison, <2 x i32> <i32 0, i32 1>
+; MASSV-NEXT:    [[TMP2:%.*]] = call <2 x double> @__expd2(<2 x double> [[TMP1]])
+; MASSV-NEXT:    [[TMP3:%.*]] = shufflevector <4 x double> [[IN]], <4 x double> poison, <2 x i32> <i32 2, i32 3>
+; MASSV-NEXT:    [[TMP4:%.*]] = call <2 x double> @__expd2(<2 x double> [[TMP3]])
+; MASSV-NEXT:    [[TMP5:%.*]] = shufflevector <2 x double> [[TMP2]], <2 x double> [[TMP4]], <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; MASSV-NEXT:    ret <4 x double> [[TMP5]]
 ;
 ; ACCELERATE-LABEL: define {{[^@]+}}@exp_v4
 ; ACCELERATE-SAME: (<4 x double> [[IN:%.*]]) {
