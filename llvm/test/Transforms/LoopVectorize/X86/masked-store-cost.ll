@@ -251,4 +251,73 @@ exit:
   ret void
 }
 
+; Conditional sums into dereferenceable arrays need 3 masked stores per vector
+; iteration on AVX2.
+define void @test_cond_sums_avx2(ptr noalias align 64 dereferenceable(128) %a, ptr noalias align 64 dereferenceable(128) %s0, ptr noalias align 64 dereferenceable(128) %s1, ptr noalias align 64 dereferenceable(128) %s2, double %strike) #1 {
+; CHECK-LABEL: define void @test_cond_sums_avx2(
+; CHECK-SAME: ptr noalias align 64 dereferenceable(128) [[A:%.*]], ptr noalias align 64 dereferenceable(128) [[S0:%.*]], ptr noalias align 64 dereferenceable(128) [[S1:%.*]], ptr noalias align 64 dereferenceable(128) [[S2:%.*]], double [[STRIKE:%.*]]) #[[ATTR1:[0-9]+]] {
+; CHECK-NEXT:  [[ENTRY:.*]]:
+; CHECK-NEXT:    br label %[[LOOP_HEADER:.*]]
+; CHECK:       [[LOOP_HEADER]]:
+; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH:.*]] ]
+; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds double, ptr [[A]], i64 [[IV]]
+; CHECK-NEXT:    [[X:%.*]] = load double, ptr [[GEP_A]], align 8
+; CHECK-NEXT:    [[C:%.*]] = fcmp fast ugt double [[X]], [[STRIKE]]
+; CHECK-NEXT:    br i1 [[C]], label %[[LOOP_LATCH]], label %[[IF_THEN:.*]]
+; CHECK:       [[IF_THEN]]:
+; CHECK-NEXT:    [[GEP_S0:%.*]] = getelementptr inbounds double, ptr [[S0]], i64 [[IV]]
+; CHECK-NEXT:    [[L0:%.*]] = load double, ptr [[GEP_S0]], align 8
+; CHECK-NEXT:    [[ADD0:%.*]] = fadd fast double [[L0]], [[X]]
+; CHECK-NEXT:    store double [[ADD0]], ptr [[GEP_S0]], align 8
+; CHECK-NEXT:    [[GEP_S1:%.*]] = getelementptr inbounds double, ptr [[S1]], i64 [[IV]]
+; CHECK-NEXT:    [[L1:%.*]] = load double, ptr [[GEP_S1]], align 8
+; CHECK-NEXT:    [[ADD1:%.*]] = fadd fast double [[L1]], [[X]]
+; CHECK-NEXT:    store double [[ADD1]], ptr [[GEP_S1]], align 8
+; CHECK-NEXT:    [[GEP_S2:%.*]] = getelementptr inbounds double, ptr [[S2]], i64 [[IV]]
+; CHECK-NEXT:    [[L2:%.*]] = load double, ptr [[GEP_S2]], align 8
+; CHECK-NEXT:    [[ADD2:%.*]] = fadd fast double [[L2]], [[X]]
+; CHECK-NEXT:    store double [[ADD2]], ptr [[GEP_S2]], align 8
+; CHECK-NEXT:    br label %[[LOOP_LATCH]]
+; CHECK:       [[LOOP_LATCH]]:
+; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
+; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], 16
+; CHECK-NEXT:    br i1 [[EC]], label %[[EXIT:.*]], label %[[LOOP_HEADER]]
+; CHECK:       [[EXIT]]:
+; CHECK-NEXT:    ret void
+;
+entry:
+  br label %loop.header
+
+loop.header:
+  %iv = phi i64 [ 0, %entry ], [ %iv.next, %loop.latch ]
+  %gep.a = getelementptr inbounds double, ptr %a, i64 %iv
+  %x = load double, ptr %gep.a, align 8
+  %c = fcmp fast ugt double %x, %strike
+  br i1 %c, label %loop.latch, label %if.then
+
+if.then:
+  %gep.s0 = getelementptr inbounds double, ptr %s0, i64 %iv
+  %l0 = load double, ptr %gep.s0, align 8
+  %add0 = fadd fast double %l0, %x
+  store double %add0, ptr %gep.s0, align 8
+  %gep.s1 = getelementptr inbounds double, ptr %s1, i64 %iv
+  %l1 = load double, ptr %gep.s1, align 8
+  %add1 = fadd fast double %l1, %x
+  store double %add1, ptr %gep.s1, align 8
+  %gep.s2 = getelementptr inbounds double, ptr %s2, i64 %iv
+  %l2 = load double, ptr %gep.s2, align 8
+  %add2 = fadd fast double %l2, %x
+  store double %add2, ptr %gep.s2, align 8
+  br label %loop.latch
+
+loop.latch:
+  %iv.next = add nuw nsw i64 %iv, 1
+  %ec = icmp eq i64 %iv.next, 16
+  br i1 %ec, label %exit, label %loop.header
+
+exit:
+  ret void
+}
+
 attributes #0 = { "min-legal-vector-width"="0" "target-cpu"="skylake-avx512" }
+attributes #1 = { "target-cpu"="skylake" }
