@@ -535,6 +535,11 @@ def TuningSlowVecMaskStore
                         "Vector mask store instruction is slow",
                         [], InlineIgnore>;
 
+def TuningFastVecMaskStore
+    : SubtargetFeature<"fast-vec-mask-store", "HasFastVecMaskStore", "true",
+                       "AVX/AVX2 vector mask store is as fast as a mask load",
+                       [], InlineIgnore>;
+
 def TuningSlowVecCompressStore
     : SubtargetFeature<"slow-vec-compress-store", "IsVecCompressStoreSlow", "true",
                         "Vector compress store instruction is slow",
@@ -1113,7 +1118,8 @@ def ProcessorFeatures {
                                       TuningInsertVZEROUPPER,
                                       TuningAllowLight256Bit,
                                       TuningNoDomainDelayMov,
-                                      TuningNoDomainDelayShuffle];
+                                      TuningNoDomainDelayShuffle,
+                                      TuningFastVecMaskStore];
   list<SubtargetFeature> HSWFeatures =
     !listconcat(IVBFeatures, HSWAdditionalFeatures);
 
@@ -1144,7 +1150,8 @@ def ProcessorFeatures {
                                       TuningAllowLight256Bit,
                                       TuningNoDomainDelayMov,
                                       TuningNoDomainDelayShuffle,
-                                      TuningNoDomainDelayBlend];
+                                      TuningNoDomainDelayBlend,
+                                      TuningFastVecMaskStore];
   list<SubtargetFeature> SKLFeatures =
     !listconcat(BDWFeatures, SKLAdditionalFeatures);
 

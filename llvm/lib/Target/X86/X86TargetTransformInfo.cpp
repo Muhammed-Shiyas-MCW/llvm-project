@@ -6312,9 +6312,10 @@ X86TTIImpl::getMaskedMemoryOpCost(const MemIntrinsicCostAttributes &MICA,
     MaskExpCost = getPredicateFanoutCost(*this, SrcVTy, MaskVecTy);
   }
 
-  // Pre-AVX512 - each maskmov load costs 2 + store costs ~8.
+  // Pre-AVX512 - each maskmov load costs 2 + store costs ~8 (2 if fast).
   if (!ST->hasAVX512())
-    return Cost + LT.first * (IsLoad ? 2 : 8) + MaskExpCost;
+    return Cost + LT.first * (IsLoad || ST->hasFastVecMaskStore() ? 2 : 8) +
+           MaskExpCost;
 
   // AVX-512 masked load/store is cheaper.
   return Cost + LT.first + MaskExpCost;

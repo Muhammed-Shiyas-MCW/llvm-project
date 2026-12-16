@@ -256,33 +256,35 @@ exit:
 define void @test_cond_sums_avx2(ptr noalias align 64 dereferenceable(128) %a, ptr noalias align 64 dereferenceable(128) %s0, ptr noalias align 64 dereferenceable(128) %s1, ptr noalias align 64 dereferenceable(128) %s2, double %strike) #1 {
 ; CHECK-LABEL: define void @test_cond_sums_avx2(
 ; CHECK-SAME: ptr noalias align 64 dereferenceable(128) [[A:%.*]], ptr noalias align 64 dereferenceable(128) [[S0:%.*]], ptr noalias align 64 dereferenceable(128) [[S1:%.*]], ptr noalias align 64 dereferenceable(128) [[S2:%.*]], double [[STRIKE:%.*]]) #[[ATTR1:[0-9]+]] {
-; CHECK-NEXT:  [[ENTRY:.*]]:
+; CHECK-NEXT:  [[ENTRY:.*:]]
 ; CHECK-NEXT:    br label %[[LOOP_HEADER:.*]]
 ; CHECK:       [[LOOP_HEADER]]:
-; CHECK-NEXT:    [[IV:%.*]] = phi i64 [ 0, %[[ENTRY]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH:.*]] ]
-; CHECK-NEXT:    [[GEP_A:%.*]] = getelementptr inbounds double, ptr [[A]], i64 [[IV]]
-; CHECK-NEXT:    [[X:%.*]] = load double, ptr [[GEP_A]], align 8
-; CHECK-NEXT:    [[C:%.*]] = fcmp fast ugt double [[X]], [[STRIKE]]
-; CHECK-NEXT:    br i1 [[C]], label %[[LOOP_LATCH]], label %[[IF_THEN:.*]]
-; CHECK:       [[IF_THEN]]:
-; CHECK-NEXT:    [[GEP_S0:%.*]] = getelementptr inbounds double, ptr [[S0]], i64 [[IV]]
-; CHECK-NEXT:    [[L0:%.*]] = load double, ptr [[GEP_S0]], align 8
-; CHECK-NEXT:    [[ADD0:%.*]] = fadd fast double [[L0]], [[X]]
-; CHECK-NEXT:    store double [[ADD0]], ptr [[GEP_S0]], align 8
-; CHECK-NEXT:    [[GEP_S1:%.*]] = getelementptr inbounds double, ptr [[S1]], i64 [[IV]]
-; CHECK-NEXT:    [[L1:%.*]] = load double, ptr [[GEP_S1]], align 8
-; CHECK-NEXT:    [[ADD1:%.*]] = fadd fast double [[L1]], [[X]]
-; CHECK-NEXT:    store double [[ADD1]], ptr [[GEP_S1]], align 8
-; CHECK-NEXT:    [[GEP_S2:%.*]] = getelementptr inbounds double, ptr [[S2]], i64 [[IV]]
-; CHECK-NEXT:    [[L2:%.*]] = load double, ptr [[GEP_S2]], align 8
-; CHECK-NEXT:    [[ADD2:%.*]] = fadd fast double [[L2]], [[X]]
-; CHECK-NEXT:    store double [[ADD2]], ptr [[GEP_S2]], align 8
-; CHECK-NEXT:    br label %[[LOOP_LATCH]]
+; CHECK-NEXT:    [[BROADCAST_SPLATINSERT:%.*]] = insertelement <4 x double> poison, double [[STRIKE]], i64 0
+; CHECK-NEXT:    [[BROADCAST_SPLAT:%.*]] = shufflevector <4 x double> [[BROADCAST_SPLATINSERT]], <4 x double> poison, <4 x i32> zeroinitializer
+; CHECK-NEXT:    br label %[[LOOP_LATCH:.*]]
 ; CHECK:       [[LOOP_LATCH]]:
-; CHECK-NEXT:    [[IV_NEXT]] = add nuw nsw i64 [[IV]], 1
+; CHECK-NEXT:    [[INDEX:%.*]] = phi i64 [ 0, %[[LOOP_HEADER]] ], [ [[IV_NEXT:%.*]], %[[LOOP_LATCH]] ]
+; CHECK-NEXT:    [[TMP0:%.*]] = getelementptr inbounds double, ptr [[A]], i64 [[INDEX]]
+; CHECK-NEXT:    [[WIDE_LOAD:%.*]] = load <4 x double>, ptr [[TMP0]], align 8
+; CHECK-NEXT:    [[TMP1:%.*]] = fcmp fast ole <4 x double> [[WIDE_LOAD]], [[BROADCAST_SPLAT]]
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr double, ptr [[S0]], i64 [[INDEX]]
+; CHECK-NEXT:    [[WIDE_LOAD1:%.*]] = load <4 x double>, ptr [[TMP2]], align 8
+; CHECK-NEXT:    [[TMP3:%.*]] = fadd fast <4 x double> [[WIDE_LOAD1]], [[WIDE_LOAD]]
+; CHECK-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> [[TMP3]], ptr align 8 [[TMP2]], <4 x i1> [[TMP1]])
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr double, ptr [[S1]], i64 [[INDEX]]
+; CHECK-NEXT:    [[WIDE_LOAD2:%.*]] = load <4 x double>, ptr [[TMP4]], align 8
+; CHECK-NEXT:    [[TMP5:%.*]] = fadd fast <4 x double> [[WIDE_LOAD2]], [[WIDE_LOAD]]
+; CHECK-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> [[TMP5]], ptr align 8 [[TMP4]], <4 x i1> [[TMP1]])
+; CHECK-NEXT:    [[TMP6:%.*]] = getelementptr double, ptr [[S2]], i64 [[INDEX]]
+; CHECK-NEXT:    [[WIDE_LOAD3:%.*]] = load <4 x double>, ptr [[TMP6]], align 8
+; CHECK-NEXT:    [[TMP7:%.*]] = fadd fast <4 x double> [[WIDE_LOAD3]], [[WIDE_LOAD]]
+; CHECK-NEXT:    call void @llvm.masked.store.v4f64.p0(<4 x double> [[TMP7]], ptr align 8 [[TMP6]], <4 x i1> [[TMP1]])
+; CHECK-NEXT:    [[IV_NEXT]] = add nuw i64 [[INDEX]], 4
 ; CHECK-NEXT:    [[EC:%.*]] = icmp eq i64 [[IV_NEXT]], 16
-; CHECK-NEXT:    br i1 [[EC]], label %[[EXIT:.*]], label %[[LOOP_HEADER]]
+; CHECK-NEXT:    br i1 [[EC]], label %[[EXIT:.*]], label %[[LOOP_LATCH]], !llvm.loop [[LOOP10:![0-9]+]]
 ; CHECK:       [[EXIT]]:
+; CHECK-NEXT:    br label %[[EXIT1:.*]]
+; CHECK:       [[EXIT1]]:
 ; CHECK-NEXT:    ret void
 ;
 entry:
