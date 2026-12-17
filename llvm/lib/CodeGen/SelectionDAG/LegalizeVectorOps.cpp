@@ -158,6 +158,9 @@ class VectorLegalizer {
   bool tryExpandVecMathCall(SDNode *Node,
                             function_ref<RTLIB::Libcall(EVT)> GetLibcall,
                             SmallVectorImpl<SDValue> &Results);
+  bool trySplitVecMathCall(SDNode *Node,
+                           function_ref<RTLIB::Libcall(EVT)> GetLibcall,
+                           SmallVectorImpl<SDValue> &Results);
 
   void UnrollStrictFPOp(SDNode *Node, SmallVectorImpl<SDValue> &Results);
 
@@ -1371,16 +1374,10 @@ void VectorLegalizer::Expand(SDNode *Node, SmallVectorImpl<SDValue> &Results) {
   case ISD::FPOW:
     if (tryExpandVecMathCall(Node, RTLIB::getPOW, Results))
       return;
-
-    // TODO: Try to see if there's a narrower call available to use before
-    // scalarizing.
     break;
   case ISD::FCBRT:
     if (tryExpandVecMathCall(Node, RTLIB::getCBRT, Results))
       return;
-
-    // TODO: Try to see if there's a narrower call available to use before
-    // scalarizing.
     break;
   case ISD::FSIN:
     if (tryExpandVecMathCall(Node, RTLIB::getSIN, Results))
@@ -2375,7 +2372,8 @@ void VectorLegalizer::ExpandREM(SDNode *Node,
 // look up mappings within RuntimeLibcallsInfo. The only mappings considered are
 // those where the result and all operands are the same vector type. While
 // predicated nodes are not supported, we will emit calls to masked routines by
-// passing in a mask that is true for the lanes computed by the node.
+// passing in a mask that is true for the lanes computed by the node. If there
+// is no routine for the type or a wider legal type, the node may be split.
 bool VectorLegalizer::tryExpandVecMathCall(
     SDNode *Node, function_ref<RTLIB::Libcall(EVT)> GetLibcall,
     SmallVectorImpl<SDValue> &Results) {
@@ -2396,7 +2394,7 @@ bool VectorLegalizer::tryExpandVecMathCall(
   while (LCImpl == RTLIB::Unsupported) {
     CallVT = CallVT.getDoubleNumVectorElementsVT(Ctx);
     if (!CallVT.isSimple())
-      return false;
+      return trySplitVecMathCall(Node, GetLibcall, Results);
     if (TLI.isTypeLegal(CallVT))
       LCImpl = Libcalls.getVectorLibcallImplOrMasked(GetLibcall(CallVT));
   }
@@ -2463,6 +2461,43 @@ bool VectorLegalizer::tryExpandVecMathCall(
   if (CallVT != VT)
     Result = DAG.getExtractSubvector(DL, VT, Result, 0);
   Results.push_back(Result);
+  return true;
+}
+
+// Split the node in half if a vector math routine exists for a narrower legal
+// type. The halves are legalized again, which emits the calls.
+bool VectorLegalizer::trySplitVecMathCall(
+    SDNode *Node, function_ref<RTLIB::Libcall(EVT)> GetLibcall,
+    SmallVectorImpl<SDValue> &Results) {
+  EVT VT = Node->getValueType(0);
+  if (!VT.isFixedLengthVector())
+    return false;
+
+  LLVMContext &Ctx = *DAG.getContext();
+  const LibcallLoweringInfo &Libcalls = DAG.getLibcalls();
+  EVT NarrowVT = VT;
+  do {
+    if (NarrowVT.getVectorNumElements() % 2 != 0)
+      return false;
+    NarrowVT = NarrowVT.getHalfNumVectorElementsVT(Ctx);
+    if (!TLI.isTypeLegal(NarrowVT))
+      return false;
+  } while (Libcalls.getVectorLibcallImplOrMasked(GetLibcall(NarrowVT)) ==
+           RTLIB::Unsupported);
+
+  SDLoc DL(Node);
+  SmallVector<SDValue, 2> LoOps, HiOps;
+  for (SDValue Op : Node->op_values()) {
+    auto [Lo, Hi] = DAG.SplitVector(Op, DL);
+    LoOps.push_back(Lo);
+    HiOps.push_back(Hi);
+  }
+  EVT HalfVT = VT.getHalfNumVectorElementsVT(Ctx);
+  SDValue Lo =
+      DAG.getNode(Node->getOpcode(), DL, HalfVT, LoOps, Node->getFlags());
+  SDValue Hi =
+      DAG.getNode(Node->getOpcode(), DL, HalfVT, HiOps, Node->getFlags());
+  Results.push_back(DAG.getNode(ISD::CONCAT_VECTORS, DL, VT, Lo, Hi));
   return true;
 }
 
