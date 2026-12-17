@@ -1382,6 +1382,70 @@ void VectorLegalizer::Expand(SDNode *Node, SmallVectorImpl<SDValue> &Results) {
     // TODO: Try to see if there's a narrower call available to use before
     // scalarizing.
     break;
+  case ISD::FSIN:
+    if (tryExpandVecMathCall(Node, RTLIB::getSIN, Results))
+      return;
+    break;
+  case ISD::FCOS:
+    if (tryExpandVecMathCall(Node, RTLIB::getCOS, Results))
+      return;
+    break;
+  case ISD::FTAN:
+    if (tryExpandVecMathCall(Node, RTLIB::getTAN, Results))
+      return;
+    break;
+  case ISD::FASIN:
+    if (tryExpandVecMathCall(Node, RTLIB::getASIN, Results))
+      return;
+    break;
+  case ISD::FACOS:
+    if (tryExpandVecMathCall(Node, RTLIB::getACOS, Results))
+      return;
+    break;
+  case ISD::FATAN:
+    if (tryExpandVecMathCall(Node, RTLIB::getATAN, Results))
+      return;
+    break;
+  case ISD::FATAN2:
+    if (tryExpandVecMathCall(Node, RTLIB::getATAN2, Results))
+      return;
+    break;
+  case ISD::FSINH:
+    if (tryExpandVecMathCall(Node, RTLIB::getSINH, Results))
+      return;
+    break;
+  case ISD::FCOSH:
+    if (tryExpandVecMathCall(Node, RTLIB::getCOSH, Results))
+      return;
+    break;
+  case ISD::FTANH:
+    if (tryExpandVecMathCall(Node, RTLIB::getTANH, Results))
+      return;
+    break;
+  case ISD::FLOG:
+    if (tryExpandVecMathCall(Node, RTLIB::getLOG, Results))
+      return;
+    break;
+  case ISD::FLOG2:
+    if (tryExpandVecMathCall(Node, RTLIB::getLOG2, Results))
+      return;
+    break;
+  case ISD::FLOG10:
+    if (tryExpandVecMathCall(Node, RTLIB::getLOG10, Results))
+      return;
+    break;
+  case ISD::FEXP:
+    if (tryExpandVecMathCall(Node, RTLIB::getEXP, Results))
+      return;
+    break;
+  case ISD::FEXP2:
+    if (tryExpandVecMathCall(Node, RTLIB::getEXP2, Results))
+      return;
+    break;
+  case ISD::FEXP10:
+    if (tryExpandVecMathCall(Node, RTLIB::getEXP10, Results))
+      return;
+    break;
   case ISD::FMODF: {
     EVT VT = Node->getValueType(0);
     RTLIB::Libcall LC = RTLIB::getMODF(VT);

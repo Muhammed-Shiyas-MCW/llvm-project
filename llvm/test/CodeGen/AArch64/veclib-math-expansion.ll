@@ -4,160 +4,136 @@
 
 define <4 x double> @exp_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: exp_v4f64:
-; CHECK:    bl exp
-; CHECK:    bl exp
-; CHECK:    bl exp
-; CHECK:    bl exp
+; CHECK:    bl armpl_vexpq_f64
+; CHECK:    bl armpl_vexpq_f64
   %r = call <4 x double> @llvm.exp.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @exp2_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: exp2_v4f64:
-; CHECK:    bl exp2
-; CHECK:    bl exp2
-; CHECK:    bl exp2
-; CHECK:    bl exp2
+; CHECK:    bl armpl_vexp2q_f64
+; CHECK:    bl armpl_vexp2q_f64
   %r = call <4 x double> @llvm.exp2.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @exp10_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: exp10_v4f64:
-; CHECK:    bl exp10
-; CHECK:    bl exp10
-; CHECK:    bl exp10
-; CHECK:    bl exp10
+; CHECK:    bl armpl_vexp10q_f64
+; CHECK:    bl armpl_vexp10q_f64
   %r = call <4 x double> @llvm.exp10.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @log_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: log_v4f64:
-; CHECK:    bl log
-; CHECK:    bl log
-; CHECK:    bl log
-; CHECK:    bl log
+; CHECK:    bl armpl_vlogq_f64
+; CHECK:    bl armpl_vlogq_f64
   %r = call <4 x double> @llvm.log.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @log2_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: log2_v4f64:
-; CHECK:    bl log2
-; CHECK:    bl log2
-; CHECK:    bl log2
-; CHECK:    bl log2
+; CHECK:    bl armpl_vlog2q_f64
+; CHECK:    bl armpl_vlog2q_f64
   %r = call <4 x double> @llvm.log2.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @log10_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: log10_v4f64:
-; CHECK:    bl log10
-; CHECK:    bl log10
-; CHECK:    bl log10
-; CHECK:    bl log10
+; CHECK:    bl armpl_vlog10q_f64
+; CHECK:    bl armpl_vlog10q_f64
   %r = call <4 x double> @llvm.log10.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @sin_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: sin_v4f64:
-; CHECK:    bl sin
-; CHECK:    bl sin
-; CHECK:    bl sin
-; CHECK:    bl sin
+; CHECK:    bl armpl_vsinq_f64
+; CHECK:    bl armpl_vsinq_f64
   %r = call <4 x double> @llvm.sin.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @cos_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: cos_v4f64:
-; CHECK:    bl cos
-; CHECK:    bl cos
-; CHECK:    bl cos
-; CHECK:    bl cos
+; CHECK:    bl armpl_vcosq_f64
+; CHECK:    bl armpl_vcosq_f64
   %r = call <4 x double> @llvm.cos.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @tan_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: tan_v4f64:
-; CHECK:    bl tan
-; CHECK:    bl tan
-; CHECK:    bl tan
-; CHECK:    bl tan
+; CHECK:    bl armpl_vtanq_f64
+; CHECK:    bl armpl_vtanq_f64
   %r = call <4 x double> @llvm.tan.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @asin_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: asin_v4f64:
-; CHECK:    bl asin
-; CHECK:    bl asin
-; CHECK:    bl asin
-; CHECK:    bl asin
+; CHECK:    bl armpl_vasinq_f64
+; CHECK:    bl armpl_vasinq_f64
   %r = call <4 x double> @llvm.asin.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @acos_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: acos_v4f64:
-; CHECK:    bl acos
-; CHECK:    bl acos
-; CHECK:    bl acos
-; CHECK:    bl acos
+; CHECK:    bl armpl_vacosq_f64
+; CHECK:    bl armpl_vacosq_f64
   %r = call <4 x double> @llvm.acos.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @atan_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: atan_v4f64:
-; CHECK:    bl atan
-; CHECK:    bl atan
-; CHECK:    bl atan
-; CHECK:    bl atan
+; CHECK:    bl armpl_vatanq_f64
+; CHECK:    bl armpl_vatanq_f64
   %r = call <4 x double> @llvm.atan.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @atan2_v4f64(<4 x double> %x, <4 x double> %y) nounwind {
 ; CHECK-LABEL: atan2_v4f64:
-; CHECK:    bl atan2
-; CHECK:    bl atan2
-; CHECK:    bl atan2
-; CHECK:    bl atan2
+; CHECK:    bl armpl_vatan2q_f64
+; CHECK:    bl armpl_vatan2q_f64
   %r = call <4 x double> @llvm.atan2.v4f64(<4 x double> %x, <4 x double> %y)
   ret <4 x double> %r
 }
 
 define <4 x double> @sinh_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: sinh_v4f64:
-; CHECK:    bl sinh
-; CHECK:    bl sinh
-; CHECK:    bl sinh
-; CHECK:    bl sinh
+; CHECK:    bl armpl_vsinhq_f64
+; CHECK:    bl armpl_vsinhq_f64
   %r = call <4 x double> @llvm.sinh.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @cosh_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: cosh_v4f64:
-; CHECK:    bl cosh
-; CHECK:    bl cosh
-; CHECK:    bl cosh
-; CHECK:    bl cosh
+; CHECK:    bl armpl_vcoshq_f64
+; CHECK:    bl armpl_vcoshq_f64
   %r = call <4 x double> @llvm.cosh.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <4 x double> @tanh_v4f64(<4 x double> %x) nounwind {
 ; CHECK-LABEL: tanh_v4f64:
-; CHECK:    bl tanh
-; CHECK:    bl tanh
-; CHECK:    bl tanh
-; CHECK:    bl tanh
+; CHECK:    bl armpl_vtanhq_f64
+; CHECK:    bl armpl_vtanhq_f64
   %r = call <4 x double> @llvm.tanh.v4f64(<4 x double> %x)
   ret <4 x double> %r
+}
+
+; A scalable vector cannot be scalarized, so this needs the vector call.
+define <vscale x 2 x double> @atan2_nxv2f64(<vscale x 2 x double> %x, <vscale x 2 x double> %y) nounwind "target-features"="+sve" {
+; CHECK-LABEL: atan2_nxv2f64:
+; CHECK:    bl armpl_svatan2_f64_x
+  %r = call <vscale x 2 x double> @llvm.atan2.nxv2f64(<vscale x 2 x double> %x, <vscale x 2 x double> %y)
+  ret <vscale x 2 x double> %r
 }
