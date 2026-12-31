@@ -6,11 +6,10 @@
 
 ; LIBMVEC has routines for 2 x float. ArmPL only has wider ones, so the operands
 ; are padded.
-; TODO: Use the 2 x float routines, and the cbrt routines for pow(x, 1/3).
 
 define <2 x float> @pow_v2f32(<2 x float> %x, <2 x float> %y) nounwind {
 ; LIBMVEC-LABEL: pow_v2f32:
-; LIBMVEC:    bl _ZGVnN4vv_powf
+; LIBMVEC:    bl _ZGVnN2vv_powf
 ;
 ; ARMPL-LABEL: pow_v2f32:
 ; ARMPL:    bl armpl_vpowq_f32
@@ -20,7 +19,7 @@ define <2 x float> @pow_v2f32(<2 x float> %x, <2 x float> %y) nounwind {
 
 define <2 x float> @cbrt_v2f32(<2 x float> %x) nounwind {
 ; LIBMVEC-LABEL: cbrt_v2f32:
-; LIBMVEC:    bl _ZGVnN4vv_powf
+; LIBMVEC:    bl _ZGVnN2v_cbrtf
 ;
 ; ARMPL-LABEL: cbrt_v2f32:
 ; ARMPL:    bl armpl_vpowq_f32

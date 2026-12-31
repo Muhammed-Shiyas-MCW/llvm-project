@@ -60,35 +60,17 @@ define void @test_sincos_nxv2f64(<vscale x 2 x double> %x, ptr noalias %out_sin,
   ret void
 }
 
-; TODO: Use the vector routines instead of scalar calls.
+; 4 + 4 + 4.
 define void @test_sincos_v12f32(<12 x float> %x, ptr noalias %out_sin, ptr noalias %out_cos) {
 ; SLEEF-LABEL: test_sincos_v12f32:
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
+; SLEEF:    bl _ZGVnN4vl4l4_sincosf
+; SLEEF:    bl _ZGVnN4vl4l4_sincosf
+; SLEEF:    bl _ZGVnN4vl4l4_sincosf
 ;
 ; ARMPL-LABEL: test_sincos_v12f32:
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
+; ARMPL:    bl armpl_vsincosq_f32
+; ARMPL:    bl armpl_vsincosq_f32
+; ARMPL:    bl armpl_vsincosq_f32
   %result = call { <12 x float>, <12 x float> } @llvm.sincos.v12f32(<12 x float> %x)
   %result.0 = extractvalue { <12 x float>, <12 x float> } %result, 0
   %result.1 = extractvalue { <12 x float>, <12 x float> } %result, 1
@@ -97,24 +79,15 @@ define void @test_sincos_v12f32(<12 x float> %x, ptr noalias %out_sin, ptr noali
   ret void
 }
 
+; 4 + 3 padded to 4.
 define void @test_sincos_v7f32(<7 x float> %x, ptr noalias %out_sin, ptr noalias %out_cos) {
 ; SLEEF-LABEL: test_sincos_v7f32:
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
-; SLEEF:    bl sincosf
+; SLEEF:    bl _ZGVnN4vl4l4_sincosf
+; SLEEF:    bl _ZGVnN4vl4l4_sincosf
 ;
 ; ARMPL-LABEL: test_sincos_v7f32:
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
-; ARMPL:    bl sincosf
+; ARMPL:    bl armpl_vsincosq_f32
+; ARMPL:    bl armpl_vsincosq_f32
   %result = call { <7 x float>, <7 x float> } @llvm.sincos.v7f32(<7 x float> %x)
   %result.0 = extractvalue { <7 x float>, <7 x float> } %result, 0
   %result.1 = extractvalue { <7 x float>, <7 x float> } %result, 1

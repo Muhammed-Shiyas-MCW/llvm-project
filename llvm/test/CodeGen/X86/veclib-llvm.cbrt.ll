@@ -11,7 +11,6 @@
 
 ; pow(x, 1/3) is turned into cbrt when there is a routine for it. Without AVX the
 ; types are not legal and the pow has to be split first.
-; TODO: Use the vector routines for 256-bit vectors too.
 
 define <4 x double> @cbrt_v4f64(<4 x double> %x) nounwind {
 ; LIBMVEC-SSE-LABEL: cbrt_v4f64:
@@ -19,16 +18,10 @@ define <4 x double> @cbrt_v4f64(<4 x double> %x) nounwind {
 ; LIBMVEC-SSE:    callq _ZGVbN2v_cbrt@PLT
 ;
 ; LIBMVEC-AVX2-LABEL: cbrt_v4f64:
-; LIBMVEC-AVX2:    callq cbrt@PLT
-; LIBMVEC-AVX2:    callq cbrt@PLT
-; LIBMVEC-AVX2:    callq cbrt@PLT
-; LIBMVEC-AVX2:    callq cbrt@PLT
+; LIBMVEC-AVX2:    callq _ZGVdN4v_cbrt@PLT
 ;
 ; AMDLIBM-LABEL: cbrt_v4f64:
-; AMDLIBM:    callq cbrt@PLT
-; AMDLIBM:    callq cbrt@PLT
-; AMDLIBM:    callq cbrt@PLT
-; AMDLIBM:    callq cbrt@PLT
+; AMDLIBM:    callq amd_vrd4_pow@PLT
   %r = call nsz ninf nnan afn <4 x double> @llvm.pow.v4f64(<4 x double> %x, <4 x double> splat (double 0x3FD5555555555555))
   ret <4 x double> %r
 }
@@ -39,24 +32,10 @@ define <8 x float> @cbrt_v8f32(<8 x float> %x) nounwind {
 ; LIBMVEC-SSE:    callq _ZGVbN4v_cbrtf@PLT
 ;
 ; LIBMVEC-AVX2-LABEL: cbrt_v8f32:
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
-; LIBMVEC-AVX2:    callq cbrtf@PLT
+; LIBMVEC-AVX2:    callq _ZGVdN8v_cbrtf@PLT
 ;
 ; AMDLIBM-LABEL: cbrt_v8f32:
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
-; AMDLIBM:    callq cbrtf@PLT
+; AMDLIBM:    callq amd_vrs8_cbrtf@PLT
   %r = call nsz ninf nnan afn <8 x float> @llvm.pow.v8f32(<8 x float> %x, <8 x float> splat (float 0x3FD5555560000000))
   ret <8 x float> %r
 }

@@ -2,103 +2,35 @@
 ; RUN: llc -mtriple=aarch64-gnu-linux -mattr=+neon,+sve -aarch64-sve-vector-bits-min=256 -vector-library=sleefgnuabi < %s | FileCheck %s
 
 ; 256-bit vectors are legal here, but the fixed-width routines are only 128-bit.
-; TODO: Split the vectors to use these routines.
 
 define void @test_sincos_v8f32(<8 x float> %x, ptr noalias %out_sin, ptr noalias %out_cos) nounwind {
 ; CHECK-LABEL: test_sincos_v8f32:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #192
-; CHECK-NEXT:    stp q1, q0, [sp] // 32-byte Folded Spill
-; CHECK-NEXT:    fmov s0, s1
-; CHECK-NEXT:    stp x20, x19, [sp, #176] // 16-byte Folded Spill
+; CHECK-NEXT:    sub sp, sp, #112
+; CHECK-NEXT:    str q0, [sp] // 16-byte Spill
+; CHECK-NEXT:    mov v0.16b, v1.16b
+; CHECK-NEXT:    stp x20, x19, [sp, #96] // 16-byte Folded Spill
 ; CHECK-NEXT:    mov x19, x1
 ; CHECK-NEXT:    mov x20, x0
-; CHECK-NEXT:    add x0, sp, #92
-; CHECK-NEXT:    add x1, sp, #88
-; CHECK-NEXT:    stp x29, x30, [sp, #96] // 16-byte Folded Spill
-; CHECK-NEXT:    stp x28, x27, [sp, #112] // 16-byte Folded Spill
-; CHECK-NEXT:    stp x26, x25, [sp, #128] // 16-byte Folded Spill
-; CHECK-NEXT:    stp x24, x23, [sp, #144] // 16-byte Folded Spill
-; CHECK-NEXT:    stp x22, x21, [sp, #160] // 16-byte Folded Spill
-; CHECK-NEXT:    bl sincosf
+; CHECK-NEXT:    add x0, sp, #32
+; CHECK-NEXT:    add x1, sp, #16
+; CHECK-NEXT:    str x30, [sp, #80] // 8-byte Spill
+; CHECK-NEXT:    bl _ZGVnN4vl4l4_sincosf
 ; CHECK-NEXT:    ldr q0, [sp] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #84
-; CHECK-NEXT:    add x1, sp, #80
-; CHECK-NEXT:    mov s0, v0.s[1]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldr q0, [sp] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #76
-; CHECK-NEXT:    add x1, sp, #72
-; CHECK-NEXT:    add x24, sp, #72
-; CHECK-NEXT:    mov s0, v0.s[2]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldr q0, [sp] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #68
-; CHECK-NEXT:    add x1, sp, #64
-; CHECK-NEXT:    add x25, sp, #68
-; CHECK-NEXT:    add x26, sp, #64
-; CHECK-NEXT:    mov s0, v0.s[3]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    add x0, sp, #60
-; CHECK-NEXT:    add x1, sp, #56
-; CHECK-NEXT:    ldr q0, [sp, #16] // 16-byte Reload
-; CHECK-NEXT:    // kill: def $s0 killed $s0 killed $q0
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldr q0, [sp, #16] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #52
+; CHECK-NEXT:    add x0, sp, #64
 ; CHECK-NEXT:    add x1, sp, #48
-; CHECK-NEXT:    add x27, sp, #52
-; CHECK-NEXT:    add x28, sp, #48
-; CHECK-NEXT:    mov s0, v0.s[1]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldr q0, [sp, #16] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #44
-; CHECK-NEXT:    add x1, sp, #40
-; CHECK-NEXT:    add x29, sp, #44
-; CHECK-NEXT:    add x21, sp, #40
-; CHECK-NEXT:    mov s0, v0.s[2]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldr q0, [sp, #16] // 16-byte Reload
-; CHECK-NEXT:    add x0, sp, #36
-; CHECK-NEXT:    add x1, sp, #32
-; CHECK-NEXT:    add x22, sp, #36
-; CHECK-NEXT:    add x23, sp, #32
-; CHECK-NEXT:    mov s0, v0.s[3]
-; CHECK-NEXT:    bl sincosf
-; CHECK-NEXT:    ldp s0, s2, [sp, #88]
-; CHECK-NEXT:    add x8, sp, #76
-; CHECK-NEXT:    ldp s6, s4, [sp, #56]
+; CHECK-NEXT:    bl _ZGVnN4vl4l4_sincosf
+; CHECK-NEXT:    ldp q2, q0, [sp, #16]
 ; CHECK-NEXT:    ptrue p0.s, vl4
-; CHECK-NEXT:    ldr s1, [x24]
-; CHECK-NEXT:    ldr s3, [x8]
-; CHECK-NEXT:    add x8, sp, #80
-; CHECK-NEXT:    ldr s5, [x29]
-; CHECK-NEXT:    ldr s7, [x21]
-; CHECK-NEXT:    ld1 { v0.s }[1], [x8]
-; CHECK-NEXT:    add x8, sp, #84
-; CHECK-NEXT:    ld1 { v3.s }[1], [x25]
-; CHECK-NEXT:    ld1 { v4.s }[1], [x27]
-; CHECK-NEXT:    ld1 { v2.s }[1], [x8]
-; CHECK-NEXT:    ld1 { v5.s }[1], [x22]
-; CHECK-NEXT:    ld1 { v1.s }[1], [x26]
-; CHECK-NEXT:    ld1 { v6.s }[1], [x28]
-; CHECK-NEXT:    ld1 { v7.s }[1], [x23]
-; CHECK-NEXT:    ldp x22, x21, [sp, #160] // 16-byte Folded Reload
-; CHECK-NEXT:    zip1 v2.2d, v2.2d, v3.2d
-; CHECK-NEXT:    zip1 v3.2d, v4.2d, v5.2d
-; CHECK-NEXT:    zip1 v0.2d, v0.2d, v1.2d
-; CHECK-NEXT:    zip1 v1.2d, v6.2d, v7.2d
-; CHECK-NEXT:    ldp x24, x23, [sp, #144] // 16-byte Folded Reload
-; CHECK-NEXT:    ldp x26, x25, [sp, #128] // 16-byte Folded Reload
-; CHECK-NEXT:    ldp x28, x27, [sp, #112] // 16-byte Folded Reload
-; CHECK-NEXT:    splice z3.s, p0, z3.s, z2.s
-; CHECK-NEXT:    ldp x29, x30, [sp, #96] // 16-byte Folded Reload
+; CHECK-NEXT:    ldp q3, q1, [sp, #48]
+; CHECK-NEXT:    ldr x30, [sp, #80] // 8-byte Reload
 ; CHECK-NEXT:    splice z1.s, p0, z1.s, z0.s
+; CHECK-NEXT:    splice z3.s, p0, z3.s, z2.s
 ; CHECK-NEXT:    ptrue p0.s, vl8
-; CHECK-NEXT:    st1w { z3.s }, p0, [x20]
-; CHECK-NEXT:    st1w { z1.s }, p0, [x19]
-; CHECK-NEXT:    ldp x20, x19, [sp, #176] // 16-byte Folded Reload
-; CHECK-NEXT:    add sp, sp, #192
+; CHECK-NEXT:    st1w { z1.s }, p0, [x20]
+; CHECK-NEXT:    st1w { z3.s }, p0, [x19]
+; CHECK-NEXT:    ldp x20, x19, [sp, #96] // 16-byte Folded Reload
+; CHECK-NEXT:    add sp, sp, #112
 ; CHECK-NEXT:    ret
   %result = call { <8 x float>, <8 x float> } @llvm.sincos.v8f32(<8 x float> %x)
   %result.0 = extractvalue { <8 x float>, <8 x float> } %result, 0
@@ -108,55 +40,65 @@ define void @test_sincos_v8f32(<8 x float> %x, ptr noalias %out_sin, ptr noalias
   ret void
 }
 
+define void @test_sincospi_v4f64(<4 x double> %x, ptr noalias %out_sin, ptr noalias %out_cos) nounwind {
+; CHECK-LABEL: test_sincospi_v4f64:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    sub sp, sp, #112
+; CHECK-NEXT:    str q0, [sp] // 16-byte Spill
+; CHECK-NEXT:    mov v0.16b, v1.16b
+; CHECK-NEXT:    stp x20, x19, [sp, #96] // 16-byte Folded Spill
+; CHECK-NEXT:    mov x19, x1
+; CHECK-NEXT:    mov x20, x0
+; CHECK-NEXT:    add x0, sp, #32
+; CHECK-NEXT:    add x1, sp, #16
+; CHECK-NEXT:    str x30, [sp, #80] // 8-byte Spill
+; CHECK-NEXT:    bl _ZGVnN2vl8l8_sincospi
+; CHECK-NEXT:    ldr q0, [sp] // 16-byte Reload
+; CHECK-NEXT:    add x0, sp, #64
+; CHECK-NEXT:    add x1, sp, #48
+; CHECK-NEXT:    bl _ZGVnN2vl8l8_sincospi
+; CHECK-NEXT:    ldp q2, q0, [sp, #16]
+; CHECK-NEXT:    ptrue p0.d, vl2
+; CHECK-NEXT:    ldp q3, q1, [sp, #48]
+; CHECK-NEXT:    ldr x30, [sp, #80] // 8-byte Reload
+; CHECK-NEXT:    splice z1.d, p0, z1.d, z0.d
+; CHECK-NEXT:    splice z3.d, p0, z3.d, z2.d
+; CHECK-NEXT:    ptrue p0.d, vl4
+; CHECK-NEXT:    st1d { z1.d }, p0, [x20]
+; CHECK-NEXT:    st1d { z3.d }, p0, [x19]
+; CHECK-NEXT:    ldp x20, x19, [sp, #96] // 16-byte Folded Reload
+; CHECK-NEXT:    add sp, sp, #112
+; CHECK-NEXT:    ret
+  %result = call { <4 x double>, <4 x double> } @llvm.sincospi.v4f64(<4 x double> %x)
+  %result.0 = extractvalue { <4 x double>, <4 x double> } %result, 0
+  %result.1 = extractvalue { <4 x double>, <4 x double> } %result, 1
+  store <4 x double> %result.0, ptr %out_sin, align 8
+  store <4 x double> %result.1, ptr %out_cos, align 8
+  ret void
+}
+
 define <4 x double> @test_modf_v4f64(<4 x double> %x, ptr %out_integral) nounwind {
 ; CHECK-LABEL: test_modf_v4f64:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    sub sp, sp, #128
-; CHECK-NEXT:    str q0, [sp, #48] // 16-byte Spill
-; CHECK-NEXT:    fmov d0, d1
-; CHECK-NEXT:    stp x20, x19, [sp, #112] // 16-byte Folded Spill
-; CHECK-NEXT:    mov x19, x0
-; CHECK-NEXT:    add x0, sp, #88
-; CHECK-NEXT:    stp x30, x21, [sp, #96] // 16-byte Folded Spill
-; CHECK-NEXT:    str q1, [sp, #16] // 16-byte Spill
-; CHECK-NEXT:    bl modf
-; CHECK-NEXT:    // kill: def $d0 killed $d0 def $q0
-; CHECK-NEXT:    str q0, [sp, #32] // 16-byte Spill
-; CHECK-NEXT:    add x0, sp, #80
-; CHECK-NEXT:    add x20, sp, #80
-; CHECK-NEXT:    ldr q0, [sp, #16] // 16-byte Reload
-; CHECK-NEXT:    mov d0, v0.d[1]
-; CHECK-NEXT:    bl modf
-; CHECK-NEXT:    // kill: def $d0 killed $d0 def $q0
-; CHECK-NEXT:    str q0, [sp, #16] // 16-byte Spill
-; CHECK-NEXT:    add x0, sp, #72
-; CHECK-NEXT:    ldr q0, [sp, #48] // 16-byte Reload
-; CHECK-NEXT:    // kill: def $d0 killed $d0 killed $q0
-; CHECK-NEXT:    bl modf
-; CHECK-NEXT:    // kill: def $d0 killed $d0 def $q0
+; CHECK-NEXT:    sub sp, sp, #80
 ; CHECK-NEXT:    str q0, [sp] // 16-byte Spill
-; CHECK-NEXT:    add x0, sp, #64
-; CHECK-NEXT:    add x21, sp, #64
-; CHECK-NEXT:    ldr q0, [sp, #48] // 16-byte Reload
-; CHECK-NEXT:    mov d0, v0.d[1]
-; CHECK-NEXT:    bl modf
-; CHECK-NEXT:    ldr d3, [sp, #88]
-; CHECK-NEXT:    ldr d2, [sp, #72]
+; CHECK-NEXT:    mov v0.16b, v1.16b
+; CHECK-NEXT:    stp x30, x19, [sp, #64] // 16-byte Folded Spill
+; CHECK-NEXT:    mov x19, x0
+; CHECK-NEXT:    add x0, sp, #32
+; CHECK-NEXT:    bl _ZGVnN2vl8_modf
+; CHECK-NEXT:    str q0, [sp, #16] // 16-byte Spill
+; CHECK-NEXT:    ldr q0, [sp] // 16-byte Reload
+; CHECK-NEXT:    add x0, sp, #48
+; CHECK-NEXT:    bl _ZGVnN2vl8_modf
+; CHECK-NEXT:    ldp q1, q2, [sp, #32]
 ; CHECK-NEXT:    ptrue p0.d, vl2
-; CHECK-NEXT:    ldr q4, [sp] // 16-byte Reload
-; CHECK-NEXT:    // kill: def $d0 killed $d0 def $q0
-; CHECK-NEXT:    ld1 { v3.d }[1], [x20]
-; CHECK-NEXT:    ld1 { v2.d }[1], [x21]
-; CHECK-NEXT:    mov v4.d[1], v0.d[0]
-; CHECK-NEXT:    ldp q0, q1, [sp, #16] // 32-byte Folded Reload
-; CHECK-NEXT:    ldp x30, x21, [sp, #96] // 16-byte Folded Reload
-; CHECK-NEXT:    splice z2.d, p0, z2.d, z3.d
+; CHECK-NEXT:    splice z2.d, p0, z2.d, z1.d
 ; CHECK-NEXT:    ptrue p0.d, vl4
-; CHECK-NEXT:    mov v1.d[1], v0.d[0]
-; CHECK-NEXT:    mov v0.16b, v4.16b
+; CHECK-NEXT:    ldr q1, [sp, #16] // 16-byte Reload
 ; CHECK-NEXT:    st1d { z2.d }, p0, [x19]
-; CHECK-NEXT:    ldp x20, x19, [sp, #112] // 16-byte Folded Reload
-; CHECK-NEXT:    add sp, sp, #128
+; CHECK-NEXT:    ldp x30, x19, [sp, #64] // 16-byte Folded Reload
+; CHECK-NEXT:    add sp, sp, #80
 ; CHECK-NEXT:    ret
   %result = call { <4 x double>, <4 x double> } @llvm.modf.v4f64(<4 x double> %x)
   %result.0 = extractvalue { <4 x double>, <4 x double> } %result, 0

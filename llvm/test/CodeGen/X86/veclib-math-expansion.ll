@@ -32,58 +32,30 @@
 ; RUN:   --disable-replace-with-vec-lib -vector-library=AMDLIBM < %s \
 ; RUN:   | FileCheck %s --check-prefix=AMDLIBM-AVX
 
-; TODO: Use the vector routines instead of scalar calls.
-
 define <8 x double> @exp_v8f64(<8 x double> %x) nounwind {
 ; SVML-AVX2-LABEL: exp_v8f64:
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
 ;
 ; SVML-AVX512-LABEL: exp_v8f64:
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
+; SVML-AVX512:    callq __svml_exp8@PLT
 ;
 ; LIBMVEC-LABEL: exp_v8f64:
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
 ;
-; AMDLIBM-LABEL: exp_v8f64:
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
+; AMDLIBM-AVX2-LABEL: exp_v8f64:
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+;
+; AMDLIBM-AVX512-LABEL: exp_v8f64:
+; AMDLIBM-AVX512:    callq amd_vrd8_exp@PLT
 ;
 ; DARWIN-LABEL: exp_v8f64:
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
 ;
 ; AMDLIBM-AVX-LABEL: exp_v8f64:
 ; AMDLIBM-AVX:    callq exp@PLT
@@ -100,94 +72,28 @@ define <8 x double> @exp_v8f64(<8 x double> %x) nounwind {
 
 define <16 x float> @exp_v16f32(<16 x float> %x) nounwind {
 ; SVML-AVX2-LABEL: exp_v16f32:
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
-; SVML-AVX2:    callq expf@PLT
+; SVML-AVX2:    callq __svml_expf8@PLT
+; SVML-AVX2:    callq __svml_expf8@PLT
 ;
 ; SVML-AVX512-LABEL: exp_v16f32:
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
-; SVML-AVX512:    callq expf@PLT
+; SVML-AVX512:    callq __svml_expf16@PLT
 ;
 ; LIBMVEC-LABEL: exp_v16f32:
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
-; LIBMVEC:    callq expf@PLT
+; LIBMVEC:    callq _ZGVdN8v_expf@PLT
+; LIBMVEC:    callq _ZGVdN8v_expf@PLT
 ;
-; AMDLIBM-LABEL: exp_v16f32:
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
-; AMDLIBM:    callq expf@PLT
+; AMDLIBM-AVX2-LABEL: exp_v16f32:
+; AMDLIBM-AVX2:    callq amd_vrs8_expf@PLT
+; AMDLIBM-AVX2:    callq amd_vrs8_expf@PLT
+;
+; AMDLIBM-AVX512-LABEL: exp_v16f32:
+; AMDLIBM-AVX512:    callq amd_vrs16_expf@PLT
 ;
 ; DARWIN-LABEL: exp_v16f32:
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
-; DARWIN:    callq _expf
+; DARWIN:    callq __simd_exp_f4
+; DARWIN:    callq __simd_exp_f4
+; DARWIN:    callq __simd_exp_f4
+; DARWIN:    callq __simd_exp_f4
 ;
 ; AMDLIBM-AVX-LABEL: exp_v16f32:
 ; AMDLIBM-AVX:    callq expf@PLT
@@ -213,24 +119,11 @@ define <16 x float> @exp_v16f32(<16 x float> %x) nounwind {
 ; LIBMVEC has no log10 routine and AMDLIBM only has one for v2f64.
 define <8 x double> @log10_v8f64(<8 x double> %x) nounwind {
 ; SVML-AVX2-LABEL: log10_v8f64:
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
-; SVML-AVX2:    callq log10@PLT
+; SVML-AVX2:    callq __svml_log104@PLT
+; SVML-AVX2:    callq __svml_log104@PLT
 ;
 ; SVML-AVX512-LABEL: log10_v8f64:
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
-; SVML-AVX512:    callq log10@PLT
+; SVML-AVX512:    callq __svml_log108@PLT
 ;
 ; LIBMVEC-LABEL: log10_v8f64:
 ; LIBMVEC:    callq log10@PLT
@@ -243,24 +136,16 @@ define <8 x double> @log10_v8f64(<8 x double> %x) nounwind {
 ; LIBMVEC:    callq log10@PLT
 ;
 ; AMDLIBM-LABEL: log10_v8f64:
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
-; AMDLIBM:    callq log10@PLT
+; AMDLIBM:    callq amd_vrd2_log10@PLT
+; AMDLIBM:    callq amd_vrd2_log10@PLT
+; AMDLIBM:    callq amd_vrd2_log10@PLT
+; AMDLIBM:    callq amd_vrd2_log10@PLT
 ;
 ; DARWIN-LABEL: log10_v8f64:
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
-; DARWIN:    callq _log10
+; DARWIN:    callq __simd_log10_d2
+; DARWIN:    callq __simd_log10_d2
+; DARWIN:    callq __simd_log10_d2
+; DARWIN:    callq __simd_log10_d2
 ;
 ; AMDLIBM-AVX-LABEL: log10_v8f64:
 ; AMDLIBM-AVX:    callq log10@PLT
@@ -277,44 +162,22 @@ define <8 x double> @log10_v8f64(<8 x double> %x) nounwind {
 
 define <8 x double> @pow_v8f64(<8 x double> %x, <8 x double> %y) nounwind {
 ; SVML-AVX2-LABEL: pow_v8f64:
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
-; SVML-AVX2:    callq pow@PLT
+; SVML-AVX2:    callq __svml_pow4@PLT
+; SVML-AVX2:    callq __svml_pow4@PLT
 ;
 ; SVML-AVX512-LABEL: pow_v8f64:
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
-; SVML-AVX512:    callq pow@PLT
+; SVML-AVX512:    callq __svml_pow8@PLT
 ;
 ; LIBMVEC-LABEL: pow_v8f64:
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
-; LIBMVEC:    callq pow@PLT
+; LIBMVEC:    callq _ZGVdN4vv_pow@PLT
+; LIBMVEC:    callq _ZGVdN4vv_pow@PLT
 ;
-; AMDLIBM-LABEL: pow_v8f64:
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
-; AMDLIBM:    callq pow@PLT
+; AMDLIBM-AVX2-LABEL: pow_v8f64:
+; AMDLIBM-AVX2:    callq amd_vrd4_pow@PLT
+; AMDLIBM-AVX2:    callq amd_vrd4_pow@PLT
+;
+; AMDLIBM-AVX512-LABEL: pow_v8f64:
+; AMDLIBM-AVX512:    callq amd_vrd8_pow@PLT
 ;
 ; DARWIN-LABEL: pow_v8f64:
 ; DARWIN:    callq __simd_pow_d2
@@ -338,94 +201,40 @@ define <8 x double> @pow_v8f64(<8 x double> %x, <8 x double> %y) nounwind {
 ; The type is not legal on any subtarget, so it is split before the operation.
 define <16 x double> @exp_v16f64(<16 x double> %x) nounwind {
 ; SVML-AVX2-LABEL: exp_v16f64:
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
-; SVML-AVX2:    callq exp@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
+; SVML-AVX2:    callq __svml_exp4@PLT
 ;
 ; SVML-AVX512-LABEL: exp_v16f64:
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
-; SVML-AVX512:    callq exp@PLT
+; SVML-AVX512:    callq __svml_exp8@PLT
+; SVML-AVX512:    callq __svml_exp8@PLT
 ;
 ; LIBMVEC-LABEL: exp_v16f64:
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
-; LIBMVEC:    callq exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
+; LIBMVEC:    callq _ZGVdN4v_exp@PLT
 ;
-; AMDLIBM-LABEL: exp_v16f64:
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
-; AMDLIBM:    callq exp@PLT
+; AMDLIBM-AVX2-LABEL: exp_v16f64:
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+; AMDLIBM-AVX2:    callq amd_vrd4_exp@PLT
+;
+; AMDLIBM-AVX512-LABEL: exp_v16f64:
+; AMDLIBM-AVX512:    callq amd_vrd8_exp@PLT
+; AMDLIBM-AVX512:    callq amd_vrd8_exp@PLT
 ;
 ; DARWIN-LABEL: exp_v16f64:
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
-; DARWIN:    callq _exp
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
+; DARWIN:    callq __simd_exp_d2
 ;
 ; AMDLIBM-AVX-LABEL: exp_v16f64:
 ; AMDLIBM-AVX:    callq exp@PLT
@@ -447,6 +256,3 @@ define <16 x double> @exp_v16f64(<16 x double> %x) nounwind {
   %r = call <16 x double> @llvm.exp.v16f64(<16 x double> %x)
   ret <16 x double> %r
 }
-;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; AMDLIBM-AVX2: {{.*}}
-; AMDLIBM-AVX512: {{.*}}

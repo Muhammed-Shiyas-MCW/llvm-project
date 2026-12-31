@@ -12,28 +12,21 @@
 ; RUN: llc -mtriple=powerpc64-ibm-aix-xcoff -mcpu=pwr7 \
 ; RUN:   -vector-library=MASSV < %s | FileCheck %s --check-prefix=AIX-PWR7
 
-; TODO: Use the MASSV routines for wider vectors too, and add the subtarget
-; suffix to their names. On Linux there are none for Power7, so scalar calls
-; should be used.
+; The names of the MASSV routines need a subtarget suffix. On Linux there are
+; none for Power7, so scalar calls are used.
 
 define <4 x double> @exp_v4f64(<4 x double> %x) nounwind {
 ; PWR10-LABEL: exp_v4f64:
-; PWR10:    bl exp@notoc
-; PWR10:    bl exp@notoc
-; PWR10:    bl exp@notoc
-; PWR10:    bl exp@notoc
+; PWR10:    bl __expd2_P9@notoc
+; PWR10:    bl __expd2_P9@notoc
 ;
 ; PWR9-LABEL: exp_v4f64:
-; PWR9:    bl exp
-; PWR9:    bl exp
-; PWR9:    bl exp
-; PWR9:    bl exp
+; PWR9:    bl __expd2_P9
+; PWR9:    bl __expd2_P9
 ;
 ; PWR8-LABEL: exp_v4f64:
-; PWR8:    bl exp
-; PWR8:    bl exp
-; PWR8:    bl exp
-; PWR8:    bl exp
+; PWR8:    bl __expd2_P8
+; PWR8:    bl __expd2_P8
 ;
 ; PWR7-LABEL: exp_v4f64:
 ; PWR7:    bl exp
@@ -42,50 +35,28 @@ define <4 x double> @exp_v4f64(<4 x double> %x) nounwind {
 ; PWR7:    bl exp
 ;
 ; AIX-PWR10-LABEL: exp_v4f64:
-; AIX-PWR10:    bl .exp[PR]
-; AIX-PWR10:    bl .exp[PR]
-; AIX-PWR10:    bl .exp[PR]
-; AIX-PWR10:    bl .exp[PR]
+; AIX-PWR10:    bl .__expd2_P10[PR]
+; AIX-PWR10:    bl .__expd2_P10[PR]
 ;
 ; AIX-PWR7-LABEL: exp_v4f64:
-; AIX-PWR7:    bl .exp[PR]
-; AIX-PWR7:    bl .exp[PR]
-; AIX-PWR7:    bl .exp[PR]
-; AIX-PWR7:    bl .exp[PR]
+; AIX-PWR7:    bl .__expd2_P7[PR]
+; AIX-PWR7:    bl .__expd2_P7[PR]
   %r = call <4 x double> @llvm.exp.v4f64(<4 x double> %x)
   ret <4 x double> %r
 }
 
 define <8 x float> @exp_v8f32(<8 x float> %x) nounwind {
 ; PWR10-LABEL: exp_v8f32:
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
-; PWR10:    bl expf@notoc
+; PWR10:    bl __expf4_P9@notoc
+; PWR10:    bl __expf4_P9@notoc
 ;
 ; PWR9-LABEL: exp_v8f32:
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
-; PWR9:    bl expf
+; PWR9:    bl __expf4_P9
+; PWR9:    bl __expf4_P9
 ;
 ; PWR8-LABEL: exp_v8f32:
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
-; PWR8:    bl expf
+; PWR8:    bl __expf4_P8
+; PWR8:    bl __expf4_P8
 ;
 ; PWR7-LABEL: exp_v8f32:
 ; PWR7:    bl expf
@@ -98,64 +69,50 @@ define <8 x float> @exp_v8f32(<8 x float> %x) nounwind {
 ; PWR7:    bl expf
 ;
 ; AIX-PWR10-LABEL: exp_v8f32:
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
-; AIX-PWR10:    bl .expf[PR]
+; AIX-PWR10:    bl .__expf4_P10[PR]
+; AIX-PWR10:    bl .__expf4_P10[PR]
 ;
 ; AIX-PWR7-LABEL: exp_v8f32:
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
-; AIX-PWR7:    bl .expf[PR]
+; AIX-PWR7:    bl .__expf4_P7[PR]
+; AIX-PWR7:    bl .__expf4_P7[PR]
   %r = call <8 x float> @llvm.exp.v8f32(<8 x float> %x)
   ret <8 x float> %r
 }
 
 define <2 x double> @sin_v2f64(<2 x double> %x) nounwind {
 ; PWR10-LABEL: sin_v2f64:
-; PWR10:    bl __sind2@notoc
+; PWR10:    bl __sind2_P9@notoc
 ;
 ; PWR9-LABEL: sin_v2f64:
-; PWR9:    bl __sind2
+; PWR9:    bl __sind2_P9
 ;
 ; PWR8-LABEL: sin_v2f64:
-; PWR8:    bl __sind2
+; PWR8:    bl __sind2_P8
 ;
 ; PWR7-LABEL: sin_v2f64:
-; PWR7:    bl __sind2
+; PWR7:    bl sin
+; PWR7:    bl sin
 ;
 ; AIX-PWR10-LABEL: sin_v2f64:
-; AIX-PWR10:    bl .__sind2[PR]
+; AIX-PWR10:    bl .__sind2_P10[PR]
 ;
 ; AIX-PWR7-LABEL: sin_v2f64:
-; AIX-PWR7:    bl .__sind2[PR]
+; AIX-PWR7:    bl .__sind2_P7[PR]
   %r = call <2 x double> @llvm.sin.v2f64(<2 x double> %x)
   ret <2 x double> %r
 }
 
 define <3 x double> @log_v3f64(<3 x double> %x) nounwind {
 ; PWR10-LABEL: log_v3f64:
-; PWR10:    bl log@notoc
-; PWR10:    bl log@notoc
+; PWR10:    bl __logd2_P9@notoc
 ; PWR10:    bl log@notoc
 ;
 ; PWR9-LABEL: log_v3f64:
-; PWR9:    bl log
-; PWR9:    bl log
+; PWR9:    bl __logd2_P9
 ; PWR9:    bl log
 ;
 ; PWR8-LABEL: log_v3f64:
-; PWR8:    bl log
-; PWR8:    bl log
+; PWR8:    bl __logd2_P8
 ; PWR8:    bl log
 ;
 ; PWR7-LABEL: log_v3f64:
@@ -164,13 +121,11 @@ define <3 x double> @log_v3f64(<3 x double> %x) nounwind {
 ; PWR7:    bl log
 ;
 ; AIX-PWR10-LABEL: log_v3f64:
-; AIX-PWR10:    bl .log[PR]
-; AIX-PWR10:    bl .log[PR]
+; AIX-PWR10:    bl .__logd2_P10[PR]
 ; AIX-PWR10:    bl .log[PR]
 ;
 ; AIX-PWR7-LABEL: log_v3f64:
-; AIX-PWR7:    bl .log[PR]
-; AIX-PWR7:    bl .log[PR]
+; AIX-PWR7:    bl .__logd2_P7[PR]
 ; AIX-PWR7:    bl .log[PR]
   %r = call <3 x double> @llvm.log.v3f64(<3 x double> %x)
   ret <3 x double> %r
@@ -178,22 +133,25 @@ define <3 x double> @log_v3f64(<3 x double> %x) nounwind {
 
 define <4 x float> @pow_v4f32(<4 x float> %x, <4 x float> %y) nounwind {
 ; PWR10-LABEL: pow_v4f32:
-; PWR10:    bl __powf4@notoc
+; PWR10:    bl __powf4_P9@notoc
 ;
 ; PWR9-LABEL: pow_v4f32:
-; PWR9:    bl __powf4
+; PWR9:    bl __powf4_P9
 ;
 ; PWR8-LABEL: pow_v4f32:
-; PWR8:    bl __powf4
+; PWR8:    bl __powf4_P8
 ;
 ; PWR7-LABEL: pow_v4f32:
-; PWR7:    bl __powf4
+; PWR7:    bl powf
+; PWR7:    bl powf
+; PWR7:    bl powf
+; PWR7:    bl powf
 ;
 ; AIX-PWR10-LABEL: pow_v4f32:
-; AIX-PWR10:    bl .__powf4[PR]
+; AIX-PWR10:    bl .__powf4_P10[PR]
 ;
 ; AIX-PWR7-LABEL: pow_v4f32:
-; AIX-PWR7:    bl .__powf4[PR]
+; AIX-PWR7:    bl .__powf4_P7[PR]
   %r = call <4 x float> @llvm.pow.v4f32(<4 x float> %x, <4 x float> %y)
   ret <4 x float> %r
 }
@@ -201,22 +159,23 @@ define <4 x float> @pow_v4f32(<4 x float> %x, <4 x float> %y) nounwind {
 ; ReplaceWithVeclib handles the exact width.
 define <2 x double> @exp_v2f64(<2 x double> %x) nounwind {
 ; PWR10-LABEL: exp_v2f64:
-; PWR10:    bl __expd2@notoc
+; PWR10:    bl __expd2_P9@notoc
 ;
 ; PWR9-LABEL: exp_v2f64:
-; PWR9:    bl __expd2
+; PWR9:    bl __expd2_P9
 ;
 ; PWR8-LABEL: exp_v2f64:
-; PWR8:    bl __expd2
+; PWR8:    bl __expd2_P8
 ;
 ; PWR7-LABEL: exp_v2f64:
-; PWR7:    bl __expd2
+; PWR7:    bl exp
+; PWR7:    bl exp
 ;
 ; AIX-PWR10-LABEL: exp_v2f64:
-; AIX-PWR10:    bl .__expd2[PR]
+; AIX-PWR10:    bl .__expd2_P10[PR]
 ;
 ; AIX-PWR7-LABEL: exp_v2f64:
-; AIX-PWR7:    bl .__expd2[PR]
+; AIX-PWR7:    bl .__expd2_P7[PR]
   %r = call <2 x double> @llvm.exp.v2f64(<2 x double> %x)
   ret <2 x double> %r
 }
@@ -224,22 +183,51 @@ define <2 x double> @exp_v2f64(<2 x double> %x) nounwind {
 ; ReplaceWithVeclib handles the exact width.
 define <4 x float> @sin_v4f32(<4 x float> %x) nounwind {
 ; PWR10-LABEL: sin_v4f32:
-; PWR10:    bl __sinf4@notoc
+; PWR10:    bl __sinf4_P9@notoc
 ;
 ; PWR9-LABEL: sin_v4f32:
-; PWR9:    bl __sinf4
+; PWR9:    bl __sinf4_P9
 ;
 ; PWR8-LABEL: sin_v4f32:
-; PWR8:    bl __sinf4
+; PWR8:    bl __sinf4_P8
 ;
 ; PWR7-LABEL: sin_v4f32:
-; PWR7:    bl __sinf4
+; PWR7:    bl sinf
+; PWR7:    bl sinf
+; PWR7:    bl sinf
+; PWR7:    bl sinf
 ;
 ; AIX-PWR10-LABEL: sin_v4f32:
-; AIX-PWR10:    bl .__sinf4[PR]
+; AIX-PWR10:    bl .__sinf4_P10[PR]
 ;
 ; AIX-PWR7-LABEL: sin_v4f32:
-; AIX-PWR7:    bl .__sinf4[PR]
+; AIX-PWR7:    bl .__sinf4_P7[PR]
   %r = call <4 x float> @llvm.sin.v4f32(<4 x float> %x)
   ret <4 x float> %r
 }
+
+; A call to a generic routine that is already in the IR.
+define <2 x double> @massv_log_v2f64(<2 x double> %x) nounwind {
+; PWR10-LABEL: massv_log_v2f64:
+; PWR10:    bl __logd2_P9@notoc
+;
+; PWR9-LABEL: massv_log_v2f64:
+; PWR9:    bl __logd2_P9
+;
+; PWR8-LABEL: massv_log_v2f64:
+; PWR8:    bl __logd2_P8
+;
+; PWR7-LABEL: massv_log_v2f64:
+; PWR7:    bl log
+; PWR7:    bl log
+;
+; AIX-PWR10-LABEL: massv_log_v2f64:
+; AIX-PWR10:    bl .__logd2_P10[PR]
+;
+; AIX-PWR7-LABEL: massv_log_v2f64:
+; AIX-PWR7:    bl .__logd2_P7[PR]
+  %r = call <2 x double> @__logd2(<2 x double> %x)
+  ret <2 x double> %r
+}
+
+declare <2 x double> @__logd2(<2 x double>)

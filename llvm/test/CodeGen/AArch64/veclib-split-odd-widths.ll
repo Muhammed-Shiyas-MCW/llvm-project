@@ -4,37 +4,24 @@
 ; RUN: llc -mtriple=aarch64-unknown-linux-gnu --disable-replace-with-vec-lib \
 ; RUN:   -vector-library=LIBMVEC < %s | FileCheck %s --check-prefix=LIBMVEC
 
-; TODO: Use the vector routines instead of scalar calls.
-
 ; LIBMVEC also has 2 x float routines.
 define <6 x float> @exp_v6f32(<6 x float> %x) nounwind {
 ; ARMPL-LABEL: exp_v6f32:
-; ARMPL:    bl expf
-; ARMPL:    bl expf
-; ARMPL:    bl expf
-; ARMPL:    bl expf
-; ARMPL:    bl expf
-; ARMPL:    bl expf
+; ARMPL:    bl armpl_vexpq_f32
+; ARMPL:    bl armpl_vexpq_f32
 ;
 ; LIBMVEC-LABEL: exp_v6f32:
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
+; LIBMVEC:    bl _ZGVnN2v_expf
+; LIBMVEC:    bl _ZGVnN4v_expf
   %r = call <6 x float> @llvm.exp.v6f32(<6 x float> %x)
   ret <6 x float> %r
 }
 
 define <6 x double> @frem_v6f64(<6 x double> %x, <6 x double> %y) nounwind {
 ; ARMPL-LABEL: frem_v6f64:
-; ARMPL:    bl fmod
-; ARMPL:    bl fmod
-; ARMPL:    bl fmod
-; ARMPL:    bl fmod
-; ARMPL:    bl fmod
-; ARMPL:    bl fmod
+; ARMPL:    bl armpl_vfmodq_f64
+; ARMPL:    bl armpl_vfmodq_f64
+; ARMPL:    bl armpl_vfmodq_f64
 ;
 ; LIBMVEC-LABEL: frem_v6f64:
 ; LIBMVEC:    bl fmod
@@ -49,12 +36,9 @@ define <6 x double> @frem_v6f64(<6 x double> %x, <6 x double> %y) nounwind {
 
 define <6 x double> @modf_v6f64(<6 x double> %x, ptr %out_integral) nounwind {
 ; ARMPL-LABEL: modf_v6f64:
-; ARMPL:    bl modf
-; ARMPL:    bl modf
-; ARMPL:    bl modf
-; ARMPL:    bl modf
-; ARMPL:    bl modf
-; ARMPL:    bl modf
+; ARMPL:    bl armpl_vmodfq_f64
+; ARMPL:    bl armpl_vmodfq_f64
+; ARMPL:    bl armpl_vmodfq_f64
 ;
 ; LIBMVEC-LABEL: modf_v6f64:
 ; LIBMVEC:    bl modf
@@ -70,15 +54,14 @@ define <6 x double> @modf_v6f64(<6 x double> %x, ptr %out_integral) nounwind {
   ret <6 x double> %r
 }
 
+; The last element is a legal 1 x double, which uses the scalar routine.
 define <3 x double> @exp_v3f64(<3 x double> %x) nounwind {
 ; ARMPL-LABEL: exp_v3f64:
-; ARMPL:    bl exp
-; ARMPL:    bl exp
+; ARMPL:    bl armpl_vexpq_f64
 ; ARMPL:    bl exp
 ;
 ; LIBMVEC-LABEL: exp_v3f64:
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
+; LIBMVEC:    bl _ZGVnN2v_exp
 ; LIBMVEC:    bl exp
   %r = call <3 x double> @llvm.exp.v3f64(<3 x double> %x)
   ret <3 x double> %r
@@ -86,36 +69,27 @@ define <3 x double> @exp_v3f64(<3 x double> %x) nounwind {
 
 define <7 x double> @exp_v7f64(<7 x double> %x) nounwind {
 ; ARMPL-LABEL: exp_v7f64:
-; ARMPL:    bl exp
-; ARMPL:    bl exp
-; ARMPL:    bl exp
-; ARMPL:    bl exp
-; ARMPL:    bl exp
-; ARMPL:    bl exp
+; ARMPL:    bl armpl_vexpq_f64
+; ARMPL:    bl armpl_vexpq_f64
+; ARMPL:    bl armpl_vexpq_f64
 ; ARMPL:    bl exp
 ;
 ; LIBMVEC-LABEL: exp_v7f64:
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
-; LIBMVEC:    bl exp
+; LIBMVEC:    bl _ZGVnN2v_exp
+; LIBMVEC:    bl _ZGVnN2v_exp
+; LIBMVEC:    bl _ZGVnN2v_exp
 ; LIBMVEC:    bl exp
   %r = call <7 x double> @llvm.exp.v7f64(<7 x double> %x)
   ret <7 x double> %r
 }
 
+; 3 x float is padded to 4.
 define <3 x float> @exp_v3f32(<3 x float> %x) nounwind {
 ; ARMPL-LABEL: exp_v3f32:
-; ARMPL:    bl expf
-; ARMPL:    bl expf
-; ARMPL:    bl expf
+; ARMPL:    bl armpl_vexpq_f32
 ;
 ; LIBMVEC-LABEL: exp_v3f32:
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
-; LIBMVEC:    bl expf
+; LIBMVEC:    bl _ZGVnN4v_expf
   %r = call <3 x float> @llvm.exp.v3f32(<3 x float> %x)
   ret <3 x float> %r
 }
